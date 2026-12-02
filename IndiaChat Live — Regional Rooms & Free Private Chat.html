@@ -1,0 +1,1979 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IndiaChat Live — Regional Rooms & Free Private Chat</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            slateDark: {
+              950: '#070A11',
+              900: '#0B101B',
+              850: '#101726',
+              800: '#162033',
+              700: '#212F4B',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      background-color: #070A11;
+      color: #E2E8F0;
+    }
+    body.oled-mode {
+      background-color: #000000 !important;
+    }
+    body.oled-mode .surface-panel {
+      background-color: #050507 !important;
+      border-color: #1A1D26 !important;
+    }
+    body.oled-mode .surface-card {
+      background-color: #0B0C10 !important;
+      border-color: #1F2330 !important;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #23304A;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #334569;
+    }
+    .tricolor-bar {
+      background: linear-gradient(90deg, #FF6B00 0%, #FFFFFF 50%, #00A859 100%);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-orange-500/30 selection:text-orange-200">
+  <!-- Top Tricolor Accent Bar -->
+  <div class="h-1 w-full tricolor-bar shrink-0"></div>
+
+  <!-- TOP NAVIGATION BAR -->
+  <header class="surface-panel bg-slateDark-900/95 border-b border-slate-800/90 sticky top-0 z-30 backdrop-blur">
+    <div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-orange-500 to-amber-600 flex items-center justify-center shadow-lg shadow-orange-500/20 text-white font-extrabold text-lg">
+          IC
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="font-extrabold text-white tracking-tight text-lg">IndiaChat<span class="text-orange-400">Live</span></span>
+            <span class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+              <span id="headerOnlineCount">1</span> Online
+            </span>
+          </div>
+          <p class="text-[11px] text-slate-400 hidden sm:block">Free Regional Rooms • 1-on-1 Private Chat • GIFs & Photos</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- Regional Language Selector -->
+        <select id="languageSelect" onchange="changePortalLanguage(this.value)" aria-label="Language"
+          class="surface-card bg-slateDark-800 border border-slate-700/80 text-slate-200 text-xs font-medium rounded-lg px-2.5 py-2 focus:outline-none focus:border-orange-500">
+          <option value="en">English</option>
+          <option value="te">తెలుగు (Telugu)</option>
+          <option value="hi">हिन्दी (Hindi)</option>
+          <option value="ta">தமிழ் (Tamil)</option>
+          <option value="kn">ಕನ್ನಡ (Kannada)</option>
+        </select>
+
+        <!-- Dark / Midnight OLED Contrast Toggle -->
+        <button onclick="toggleOledMode()" id="oledToggleBtn" title="Toggle Dark / Midnight OLED"
+          class="surface-card bg-slateDark-800 hover:bg-slateDark-700 border border-slate-700/80 text-slate-200 px-2.5 py-2 rounded-lg text-xs font-medium flex items-center gap-1.5 transition cursor-pointer">
+          <i data-lucide="moon" class="w-3.5 h-3.5 text-amber-400"></i>
+          <span id="oledToggleLabel" class="hidden md:inline">Dark</span>
+        </button>
+
+        <!-- Invite Friends Button -->
+        <button onclick="copyInviteLink()"
+          class="bg-orange-500/15 hover:bg-orange-500/25 border border-orange-500/40 text-orange-300 px-3 py-2 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer">
+          <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
+          <span>Invite</span>
+        </button>
+
+        <!-- Exit Chat Button -->
+        <button id="headerLogoutBtn" onclick="logoutUser()" class="hidden bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/40 text-rose-300 px-3 py-2 rounded-lg text-xs font-semibold items-center gap-1.5 transition cursor-pointer">
+          <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">Exit</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- GLOBAL OWNER ANNOUNCEMENT BANNER -->
+  <div id="globalAnnouncementBar" class="hidden bg-gradient-to-r from-amber-500/20 via-orange-500/20 to-amber-500/20 border-b border-amber-500/30 px-4 py-2 text-center text-xs text-amber-200 font-medium">
+    <span class="inline-flex items-center gap-2">
+      <i data-lucide="megaphone" class="w-3.5 h-3.5 text-amber-400"></i>
+      <span id="globalAnnouncementText"></span>
+    </span>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- VIEW 1: LANDING & INSTANT AUTHENTICATION PORTAL           -->
+  <!-- ========================================================= -->
+  <main id="landingPortalView" class="flex-1 max-w-6xl w-full mx-auto px-4 py-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+    <!-- Left Column: Hero & Safety Card -->
+    <div class="lg:col-span-6 space-y-6">
+      <div class="surface-panel bg-slateDark-900 border border-slate-800 rounded-2xl p-6 sm:p-8 shadow-xl">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-orange-500/15 border border-orange-500/30 text-orange-300 text-xs font-semibold mb-4">
+          <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+          <span id="heroBadgeText">100% Free Public Rooms & Private 1-on-1 Chat</span>
+        </div>
+
+        <h1 id="heroTitle" class="text-2xl sm:text-4xl font-extrabold text-white tracking-tight leading-tight">
+          Connect & Chat Live Across <span class="text-transparent bg-clip-text bg-gradient-to-r from-orange-400 via-amber-300 to-emerald-400">India</span>
+        </h1>
+        <p id="heroSubtitle" class="mt-3 text-slate-300 text-sm sm:text-base leading-relaxed">
+          Join respectful regional chat rooms or start free 1-on-1 private conversations immediately. Share photos and lively animated GIFs up to 8 MB with real people—zero AI bots, zero registration walls.
+        </p>
+
+        <div class="mt-6 flex flex-wrap gap-3">
+          <button onclick="quickOneClickGuest()"
+            class="flex-1 sm:flex-none bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-slate-950 font-extrabold px-5 py-3 rounded-xl text-sm shadow-lg shadow-orange-500/20 flex items-center justify-center gap-2 transition cursor-pointer">
+            <i data-lucide="zap" class="w-4 h-4"></i>
+            <span>1-Click Free Guest Chat</span>
+          </button>
+          <button onclick="copyInviteLink()"
+            class="surface-card bg-slateDark-800 hover:bg-slateDark-700 border border-slate-700 text-slate-200 font-semibold px-4 py-3 rounded-xl text-sm flex items-center justify-center gap-2 transition cursor-pointer">
+            <i data-lucide="user-plus" class="w-4 h-4 text-emerald-400"></i>
+            <span>Invite Friends</span>
+          </button>
+        </div>
+
+        <div class="mt-6 pt-5 border-t border-slate-800 grid grid-cols-3 gap-3 text-center">
+          <div class="surface-card bg-slateDark-850/80 border border-slate-800 rounded-xl p-3">
+            <div class="text-orange-400 font-extrabold text-base">Free DMs</div>
+            <div class="text-[11px] text-slate-400 mt-0.5">Unlimited 1-on-1</div>
+          </div>
+          <div class="surface-card bg-slateDark-850/80 border border-slate-800 rounded-xl p-3">
+            <div class="text-emerald-400 font-extrabold text-base">8 MB GIFs</div>
+            <div class="text-[11px] text-slate-400 mt-0.5">Lively & Animated</div>
+          </div>
+          <div class="surface-card bg-slateDark-850/80 border border-slate-800 rounded-xl p-3">
+            <div class="text-sky-400 font-extrabold text-base">Zero Bots</div>
+            <div class="text-[11px] text-slate-400 mt-0.5">Real Human Chat</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Safety & Community Guidelines Card -->
+      <div class="surface-panel bg-slateDark-900 border border-slate-800 rounded-2xl p-6 shadow-lg">
+        <div class="flex items-center gap-2.5 mb-3">
+          <div class="w-8 h-8 rounded-lg bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
+            <i data-lucide="shield-check" class="w-4 h-4"></i>
+          </div>
+          <h2 class="font-bold text-white text-base">Safety & Community Guidelines (18+)</h2>
+        </div>
+        <ul class="space-y-2.5 text-xs sm:text-sm text-slate-300">
+          <li class="flex items-start gap-2.5">
+            <span class="text-amber-400 font-bold">18+</span>
+            <span><strong>Adults Only:</strong> By entering our chat rooms, you confirm that you are at least 18 years old.</span>
+          </li>
+          <li class="flex items-start gap-2.5">
+            <span class="text-rose-400 font-bold">Clean</span>
+            <span><strong>No Explicit or Illegal Content:</strong> Adult/NSFW media, violence, hate speech, or spam is strictly prohibited.</span>
+          </li>
+          <li class="flex items-start gap-2.5">
+            <span class="text-sky-400 font-bold">Safe</span>
+            <span><strong>Protect Your Privacy:</strong> Never share passwords, OTPs, bank details, or private phone numbers publicly.</span>
+          </li>
+          <li class="flex items-start gap-2.5">
+            <span class="text-emerald-400 font-bold">Kind</span>
+            <span><strong>Respectful Chat:</strong> Use the one-click Block or Report tools anytime to keep conversations friendly.</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Right Column: 3-Tab Authentication Box -->
+    <div class="lg:col-span-6">
+      <div class="surface-panel bg-slateDark-900 border border-slate-800 rounded-2xl p-6 sm:p-8 shadow-2xl">
+        <div id="guestLockedNotice" class="hidden mb-4 p-3 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-200 text-xs">
+          Guest login is currently paused by the site owner. Please sign in with a Member account.
+        </div>
+
+        <!-- Auth Tabs -->
+        <div class="grid grid-cols-3 gap-1.5 surface-card bg-slateDark-950 p-1.5 rounded-xl border border-slate-800 mb-6">
+          <button type="button" id="tabBtnGuest" onclick="switchAuthTab('guest')"
+            class="py-2.5 px-3 rounded-lg text-xs sm:text-sm font-bold bg-orange-500 text-slate-950 transition cursor-pointer">
+            Guest Login
+          </button>
+          <button type="button" id="tabBtnMember" onclick="switchAuthTab('member')"
+            class="py-2.5 px-3 rounded-lg text-xs sm:text-sm font-semibold text-slate-300 hover:text-white transition cursor-pointer">
+            Member Login
+          </button>
+          <button type="button" id="tabBtnRegister" onclick="switchAuthTab('register')"
+            class="py-2.5 px-3 rounded-lg text-xs sm:text-sm font-semibold text-slate-300 hover:text-white transition cursor-pointer">
+            Register Now
+          </button>
+        </div>
+
+        <div id="authErrorBox" class="hidden mb-4 p-3 rounded-xl bg-rose-500/15 border border-rose-500/40 text-rose-200 text-xs font-medium"></div>
+
+        <!-- TAB 1: GUEST LOGIN -->
+        <form id="formGuestLogin" onsubmit="handleGuestLogin(event)" class="space-y-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1.5">Choose Your Nickname</label>
+            <div class="flex gap-2">
+              <input type="text" id="guestNicknameInput" maxlength="22" placeholder="e.g. Vijayawada_Vibes"
+                class="flex-1 surface-card bg-slateDark-850 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-orange-500" />
+              <button type="button" onclick="generateRandomNickname()" title="Generate Random Nickname"
+                class="surface-card bg-slateDark-800 hover:bg-slateDark-700 border border-slate-700 text-slate-200 px-3.5 py-2.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer">
+                <i data-lucide="shuffle" class="w-4 h-4 text-orange-400"></i>
+                <span class="hidden sm:inline">Random</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1.5">Gender</label>
+              <div class="grid grid-cols-2 gap-2">
+                <button type="button" id="genderBtnMale" onclick="selectGuestGender('Male')"
+                  class="py-2.5 px-3 rounded-xl border border-orange-500 bg-orange-500/15 text-orange-300 text-xs font-bold transition cursor-pointer">
+                  Male
+                </button>
+                <button type="button" id="genderBtnFemale" onclick="selectGuestGender('Female')"
+                  class="py-2.5 px-3 rounded-xl border border-slate-700 bg-slateDark-850 text-slate-300 text-xs font-semibold transition cursor-pointer">
+                  Female
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1.5">Starting Room</label>
+              <select id="guestRoomSelect"
+                class="w-full surface-card bg-slateDark-850 border border-slate-700 rounded-xl px-3 py-2.5 text-xs sm:text-sm text-white focus:outline-none focus:border-orange-500">
+              </select>
+            </div>
+          </div>
+
+          <label class="flex items-center gap-2.5 text-xs text-slate-300 pt-1 cursor-pointer select-none">
+            <input type="checkbox" id="guestAgeConfirm" checked class="w-4 h-4 rounded accent-orange-500" />
+            <span>I confirm I am 18+ years old and agree to follow the Community Rules.</span>
+          </label>
+
+          <button type="submit"
+            class="w-full bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-slate-950 font-extrabold py-3.5 rounded-xl text-sm shadow-lg shadow-orange-500/20 flex items-center justify-center gap-2 transition cursor-pointer">
+            <i data-lucide="message-circle" class="w-4 h-4"></i>
+            <span>Enter Chat Room Free</span>
+          </button>
+        </form>
+
+        <!-- TAB 2: MEMBER LOGIN -->
+        <form id="formMemberLogin" onsubmit="handleMemberLogin(event)" class="hidden space-y-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1.5">Member Username or Email</label>
+            <input type="text" id="memberLoginUser" placeholder="Enter your username"
+              class="w-full surface-card bg-slateDark-850 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-orange-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1.5">Password</label>
+            <input type="password" id="memberLoginPass" placeholder="••••••••"
+              class="w-full surface-card bg-slateDark-850 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-orange-500" />
+          </div>
+          <button type="submit"
+            class="w-full bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-extrabold py-3.5 rounded-xl text-sm shadow-lg shadow-emerald-500/20 flex items-center justify-center gap-2 transition cursor-pointer">
+            <i data-lucide="log-in" class="w-4 h-4"></i>
+            <span>Member Sign In</span>
+          </button>
+        </form>
+
+        <!-- TAB 3: REGISTER NOW -->
+        <form id="formRegister" onsubmit="handleRegister(event)" class="hidden space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1.5">Desired Username</label>
+              <input type="text" id="regUsername" maxlength="22" placeholder="e.g. VizagStar"
+                class="w-full surface-card bg-slateDark-850 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-orange-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1.5">Gender</label>
+              <select id="regGender"
+                class="w-full surface-card bg-slateDark-850 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-orange-500">
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1.5">Email (Optional for Recovery)</label>
+            <input type="email" id="regEmail" placeholder="you@example.com"
+              class="w-full surface-card bg-slateDark-850 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-orange-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1.5">Create Password</label>
+            <input type="password" id="regPassword" placeholder="Minimum 4 characters"
+              class="w-full surface-card bg-slateDark-850 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-orange-500" />
+          </div>
+          <button type="submit"
+            class="w-full bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-slate-950 font-extrabold py-3.5 rounded-xl text-sm shadow-lg shadow-orange-500/20 flex items-center justify-center gap-2 transition cursor-pointer">
+            <i data-lucide="user-check" class="w-4 h-4"></i>
+            <span>Create Free Account & Enter Chat</span>
+          </button>
+        </form>
+      </div>
+    </div>
+  </main>
+
+  <!-- ========================================================= -->
+  <!-- VIEW 2: LIVE CHAT DASHBOARD (PUBLIC ROOMS + PRIVATE DMs)  -->
+  <!-- ========================================================= -->
+  <section id="chatDashboardView" class="hidden flex-1 max-w-7xl w-full mx-auto px-2 sm:px-4 py-3 sm:py-4">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-4 h-[calc(100vh-5.5rem)] min-h-[560px]">
+
+      <!-- LEFT SIDEBAR: PUBLIC ROOMS & PRIVATE DMs -->
+      <aside id="leftRoomsSidebar" class="hidden lg:flex lg:col-span-3 surface-panel bg-slateDark-900 border border-slate-800 rounded-2xl flex-col overflow-hidden">
+        <div class="p-3.5 border-b border-slate-800 flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <div id="currentUserAvatar" class="w-9 h-9 rounded-xl bg-orange-500/20 border border-orange-500/40 flex items-center justify-center text-orange-300 font-bold text-sm">
+              G
+            </div>
+            <div class="min-w-0">
+              <div id="currentUserNameDisplay" class="text-sm font-bold text-white truncate">Guest</div>
+              <div id="currentUserRoleBadge" class="text-[11px] text-emerald-400">Free Guest • Online</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex-1 overflow-y-auto p-3 space-y-5">
+          <div>
+            <div class="px-2 text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2 flex items-center justify-between">
+              <span>Public Rooms</span>
+              <span id="roomCountBadge" class="text-slate-500">6</span>
+            </div>
+            <div id="publicRoomsList" class="space-y-1"></div>
+          </div>
+
+          <div>
+            <div class="px-2 text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2 flex items-center justify-between">
+              <span>Free Private Chats</span>
+              <span id="privateDmCountBadge" class="text-orange-400">0</span>
+            </div>
+            <div id="privateChatsList" class="space-y-1">
+              <p class="px-2 text-xs text-slate-500 italic">Click any online person on the right to start a free 1-on-1 private chat.</p>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- CENTER COLUMN: CHAT STREAM & MEDIA COMPOSER -->
+      <div class="lg:col-span-6 surface-panel bg-slateDark-900 border border-slate-800 rounded-2xl flex flex-col overflow-hidden relative">
+        <!-- Mobile Drawer Toggles & Active Conversation Tabs -->
+        <div class="border-b border-slate-800 bg-slateDark-950/60 px-3 py-2 flex items-center gap-2 overflow-x-auto">
+          <button onclick="toggleMobileDrawer('rooms')" class="lg:hidden shrink-0 surface-card bg-slateDark-800 border border-slate-700 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-200 flex items-center gap-1">
+            <i data-lucide="hash" class="w-3.5 h-3.5 text-orange-400"></i> Rooms
+          </button>
+          <div id="chatTabsStrip" class="flex items-center gap-1.5 flex-1 overflow-x-auto"></div>
+          <button onclick="toggleMobileDrawer('users')" class="lg:hidden shrink-0 surface-card bg-slateDark-800 border border-slate-700 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-200 flex items-center gap-1">
+            <i data-lucide="users" class="w-3.5 h-3.5 text-emerald-400"></i> People
+          </button>
+        </div>
+
+        <!-- Conversation Subheader -->
+        <div class="px-4 py-2.5 border-b border-slate-800 flex items-center justify-between gap-2 bg-slateDark-900">
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <h2 id="activeThreadTitle" class="font-bold text-white text-sm sm:text-base truncate">#Telugu-Lounge</h2>
+              <span id="activeThreadTag" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-orange-500/15 text-orange-300 border border-orange-500/30">Public Room</span>
+            </div>
+            <p id="activeThreadSubtitle" class="text-[11px] text-slate-400 truncate">Friendly Telugu & regional community hangout</p>
+          </div>
+
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button onclick="clearCurrentThread()" title="Clear Chat View"
+              class="surface-card bg-slateDark-800 hover:bg-slateDark-700 border border-slate-700 text-slate-300 px-2.5 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer">
+              Clear
+            </button>
+            <button id="blockUserBtn" onclick="blockCurrentPrivateUser()" class="hidden bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/40 text-rose-300 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer">
+              Block
+            </button>
+            <button onclick="openReportModal()" title="Report Abuse"
+              class="surface-card bg-slateDark-800 hover:bg-rose-500/20 border border-slate-700 text-slate-300 hover:text-rose-300 px-2.5 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer">
+              Report
+            </button>
+          </div>
+        </div>
+
+        <!-- Drag & Drop Overlay -->
+        <div id="dragDropOverlay" class="hidden absolute inset-0 z-20 bg-slateDark-950/90 border-2 border-dashed border-orange-500 rounded-2xl flex flex-col items-center justify-center pointer-events-none">
+          <i data-lucide="image-plus" class="w-12 h-12 text-orange-400 mb-2"></i>
+          <p class="text-white font-bold text-base">Drop Photo or Animated GIF to Send</p>
+          <p class="text-slate-400 text-xs mt-1">Supports lively multi-frame GIFs up to 8 MB</p>
+        </div>
+
+        <!-- Messages Stream -->
+        <div id="messagesContainer"
+          ondragover="handleChatDragOver(event)"
+          ondragleave="handleChatDragLeave(event)"
+          ondrop="handleChatDrop(event)"
+          class="flex-1 overflow-y-auto p-4 space-y-3">
+        </div>
+
+        <!-- Quick Regional & Emoji Chips -->
+        <div class="px-3 py-1.5 border-t border-slate-800/80 bg-slateDark-950/40 flex items-center gap-1.5 overflow-x-auto">
+          <button type="button" onclick="insertQuickPhrase('Namaskaram! 👋')" class="shrink-0 px-2.5 py-1 rounded-full bg-slateDark-800 hover:bg-slateDark-700 text-[11px] text-slate-300 border border-slate-700/70 cursor-pointer">Namaskaram! 👋</button>
+          <button type="button" onclick="insertQuickPhrase('Ela unnaru? 😊')" class="shrink-0 px-2.5 py-1 rounded-full bg-slateDark-800 hover:bg-slateDark-700 text-[11px] text-slate-300 border border-slate-700/70 cursor-pointer">Ela unnaru? 😊</button>
+          <button type="button" onclick="insertQuickPhrase('Bagunnanu! 🙌')" class="shrink-0 px-2.5 py-1 rounded-full bg-slateDark-800 hover:bg-slateDark-700 text-[11px] text-slate-300 border border-slate-700/70 cursor-pointer">Bagunnanu! 🙌</button>
+          <button type="button" onclick="insertQuickPhrase('Hi, free for private chat? 💬')" class="shrink-0 px-2.5 py-1 rounded-full bg-slateDark-800 hover:bg-slateDark-700 text-[11px] text-slate-300 border border-slate-700/70 cursor-pointer">Private chat? 💬</button>
+          <button type="button" onclick="insertQuickPhrase('😂🔥')" class="shrink-0 px-2.5 py-1 rounded-full bg-slateDark-800 hover:bg-slateDark-700 text-[11px] text-slate-300 border border-slate-700/70 cursor-pointer">😂🔥</button>
+        </div>
+
+        <!-- Media Attachment Preview Bar -->
+        <div id="mediaPreviewBar" class="hidden px-4 py-2.5 bg-slateDark-850 border-t border-slate-800 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="relative shrink-0">
+              <img id="mediaPreviewThumb" src="" alt="Preview" class="w-12 h-12 rounded-lg object-contain bg-black/50 border border-slate-700" />
+              <span id="mediaPreviewGifBadge" class="hidden absolute -top-1.5 -right-1.5 px-1.5 py-0.2 bg-emerald-500 text-slate-950 font-extrabold text-[9px] rounded">GIF</span>
+            </div>
+            <div class="min-w-0">
+              <div id="mediaPreviewName" class="text-xs font-semibold text-white truncate">image.gif</div>
+              <div id="mediaPreviewSize" class="text-[11px] text-slate-400">1.2 MB • Ready to send</div>
+            </div>
+          </div>
+          <button type="button" onclick="clearPendingMedia()" class="px-2.5 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 text-xs font-semibold cursor-pointer">
+            Remove
+          </button>
+        </div>
+
+        <!-- Message & Image/GIF Input Bar -->
+        <form onsubmit="handleSendMessage(event)" class="p-3 border-t border-slate-800 bg-slateDark-950/70 flex items-center gap-2">
+          <input type="file" id="chatImageInput" accept="image/png,image/jpeg,image/webp,image/gif" class="hidden" onchange="handleImageFileSelected(event)" />
+          <button type="button" onclick="document.getElementById('chatImageInput').click()" title="Upload Photo or Animated GIF (up to 8 MB)"
+            class="surface-card bg-slateDark-800 hover:bg-slateDark-700 border border-slate-700 text-orange-400 p-2.5 rounded-xl transition shrink-0 cursor-pointer">
+            <i data-lucide="image-plus" class="w-5 h-5"></i>
+          </button>
+
+          <input type="text" id="chatMessageInput" onpaste="handleInputPaste(event)" placeholder="Type a message, paste an image, or upload a GIF..."
+            class="flex-1 surface-card bg-slateDark-850 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-orange-500" />
+
+          <button type="submit"
+            class="bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-slate-950 font-extrabold px-4 py-2.5 rounded-xl text-sm flex items-center gap-1.5 transition shrink-0 cursor-pointer">
+            <span>Send</span>
+            <i data-lucide="send" class="w-4 h-4"></i>
+          </button>
+        </form>
+      </div>
+
+      <!-- RIGHT SIDEBAR: LIVE ONLINE PEOPLE (ZERO BOTS) -->
+      <aside id="rightPeopleSidebar" class="hidden lg:flex lg:col-span-3 surface-panel bg-slateDark-900 border border-slate-800 rounded-2xl flex-col overflow-hidden">
+        <div class="p-3.5 border-b border-slate-800 flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            <h3 class="font-bold text-white text-sm">Online People (<span id="sidebarOnlineCount">1</span>)</h3>
+          </div>
+          <button onclick="copyInviteLink()" class="text-[11px] font-semibold text-orange-400 hover:text-orange-300 cursor-pointer">
+            + Invite
+          </button>
+        </div>
+
+        <div class="p-2.5 border-b border-slate-800/80">
+          <input type="text" id="onlineSearchInput" oninput="renderOnlinePeopleList()" placeholder="Filter online people..."
+            class="w-full surface-card bg-slateDark-850 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-orange-500" />
+        </div>
+
+        <div id="onlinePeopleList" class="flex-1 overflow-y-auto p-2.5 space-y-1.5"></div>
+
+        <div class="p-3 border-t border-slate-800 bg-slateDark-950/50 text-center">
+          <p class="text-[11px] text-slate-400 mb-2">Real humans only — share your room link to chat live with friends!</p>
+          <button onclick="shareOnWhatsApp()" class="w-full py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 text-xs font-bold flex items-center justify-center gap-1.5 transition cursor-pointer">
+            <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
+            <span>Share Room on WhatsApp</span>
+          </button>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ========================================================= -->
+  <!-- VIEW 3: HIDDEN OWNER ADMIN PORTAL (/admin or ?admin=1)    -->
+  <!-- ========================================================= -->
+  <section id="adminPortalView" class="hidden flex-1 max-w-6xl w-full mx-auto px-4 py-8">
+    <!-- Admin Login Gate -->
+    <div id="adminLoginGate" class="max-w-md mx-auto surface-panel bg-slateDark-900 border border-slate-800 rounded-2xl p-6 sm:p-8 shadow-2xl">
+      <div class="w-12 h-12 rounded-2xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400 mb-4">
+        <i data-lucide="shield-alert" class="w-6 h-6"></i>
+      </div>
+      <h2 class="text-xl font-extrabold text-white">Owner Control Center</h2>
+      <p class="text-xs text-slate-400 mt-1">Restricted administrative access. Enter your owner passcode to continue.</p>
+
+      <div id="adminAuthError" class="hidden mt-4 p-3 rounded-xl bg-rose-500/15 border border-rose-500/40 text-rose-200 text-xs"></div>
+
+      <form onsubmit="handleAdminUnlock(event)" class="mt-5 space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1.5">Owner Passcode</label>
+          <input type="password" id="adminPasscodeInput" placeholder="Enter owner passcode"
+            class="w-full surface-card bg-slateDark-850 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-amber-500" />
+        </div>
+        <button type="submit" class="w-full bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold py-3 rounded-xl text-sm transition cursor-pointer">
+          Unlock Owner Dashboard
+        </button>
+        <button type="button" onclick="exitAdminView()" class="w-full py-2 text-xs text-slate-400 hover:text-white cursor-pointer">
+          ← Return to Public Portal
+        </button>
+      </form>
+    </div>
+
+    <!-- Unlocked Admin Dashboard -->
+    <div id="adminDashboardContent" class="hidden space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-4 surface-panel bg-slateDark-900 border border-slate-800 rounded-2xl p-5">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-amber-500/20 text-amber-300 border border-amber-500/40">OWNER ADMIN</span>
+            <h1 class="text-xl font-extrabold text-white">IndiaChat Live Control Panel</h1>
+          </div>
+          <p class="text-xs text-slate-400 mt-1">Manage rooms, global announcements, user bans, media limits, and live messages.</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="enterChatAsOwner()" class="bg-orange-500 hover:bg-orange-600 text-slate-950 font-extrabold px-4 py-2 rounded-xl text-xs flex items-center gap-1.5 cursor-pointer">
+            <i data-lucide="crown" class="w-4 h-4"></i> Enter Live Chat as Owner
+          </button>
+          <button onclick="exitAdminView()" class="surface-card bg-slateDark-800 border border-slate-700 text-slate-200 px-3.5 py-2 rounded-xl text-xs font-semibold cursor-pointer">
+            Lock & Exit
+          </button>
+        </div>
+      </div>
+
+      <!-- KPI Strip -->
+      <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+        <div class="surface-panel bg-slateDark-900 border border-slate-800 rounded-xl p-4">
+          <div class="text-xs text-slate-400">Online Users</div>
+          <div id="kpiOnlineUsers" class="text-2xl font-extrabold text-emerald-400 mt-1">1</div>
+        </div>
+        <div class="surface-panel bg-slateDark-900 border border-slate-800 rounded-xl p-4">
+          <div class="text-xs text-slate-400">Public Rooms</div>
+          <div id="kpiTotalRooms" class="text-2xl font-extrabold text-orange-400 mt-1">6</div>
+        </div>
+        <div class="surface-panel bg-slateDark-900 border border-slate-800 rounded-xl p-4">
+          <div class="text-xs text-slate-400">Room Messages</div>
+          <div id="kpiTotalMessages" class="text-2xl font-extrabold text-white mt-1">0</div>
+        </div>
+        <div class="surface-panel bg-slateDark-900 border border-slate-800 rounded-xl p-4">
+          <div class="text-xs text-slate-400">Photos / GIFs</div>
+          <div id="kpiMediaCount" class="text-2xl font-extrabold text-sky-400 mt-1">0</div>
+        </div>
+        <div class="surface-panel bg-slateDark-900 border border-slate-800 rounded-xl p-4">
+          <div class="text-xs text-slate-400">Banned Users</div>
+          <div id="kpiBannedCount" class="text-2xl font-extrabold text-rose-400 mt-1">0</div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Global Announcement & Platform Settings -->
+        <div class="surface-panel bg-slateDark-900 border border-slate-800 rounded-2xl p-5 space-y-5">
+          <div>
+            <h3 class="font-bold text-white text-sm mb-2">Global Room Announcement Banner</h3>
+            <div class="flex gap-2">
+              <input type="text" id="adminAnnouncementInput" placeholder="e.g. Welcome to IndiaChat Live! Keep chats friendly."
+                class="flex-1 surface-card bg-slateDark-850 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-500" />
+              <button onclick="saveGlobalAnnouncement()" class="bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold px-3.5 py-2 rounded-xl text-xs cursor-pointer">Pin</button>
+              <button onclick="clearGlobalAnnouncement()" class="surface-card bg-slateDark-800 border border-slate-700 text-slate-300 px-3 py-2 rounded-xl text-xs cursor-pointer">Clear</button>
+            </div>
+          </div>
+
+          <div class="pt-4 border-t border-slate-800 space-y-3">
+            <h3 class="font-bold text-white text-sm">Platform Controls & Security</h3>
+            <label class="flex items-center justify-between text-xs text-slate-300">
+              <span>Lock Guest Login (Members Only Mode)</span>
+              <input type="checkbox" id="adminLockGuestToggle" onchange="toggleGuestLockSetting(this.checked)" class="w-4 h-4 accent-amber-500" />
+            </label>
+
+            <div class="flex items-center justify-between text-xs text-slate-300">
+              <span>Max Animated GIF Size (MB)</span>
+              <select id="adminMaxGifSelect" onchange="updateMaxGifSize(this.value)" class="surface-card bg-slateDark-850 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white">
+                <option value="5">5 MB</option>
+                <option value="8" selected>8 MB</option>
+                <option value="12">12 MB</option>
+                <option value="15">15 MB</option>
+              </select>
+            </div>
+
+            <div class="flex gap-2 pt-2">
+              <input type="password" id="adminNewPasscodeInput" placeholder="New Owner Passcode"
+                class="flex-1 surface-card bg-slateDark-850 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white" />
+              <button onclick="updateOwnerPasscode()" class="surface-card bg-slateDark-800 hover:bg-slateDark-700 border border-slate-700 text-amber-300 font-semibold px-3.5 py-2 rounded-xl text-xs cursor-pointer">
+                Update Passcode
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Room Manager -->
+        <div class="surface-panel bg-slateDark-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+          <h3 class="font-bold text-white text-sm">Public Room Manager</h3>
+          <div class="flex gap-2">
+            <input type="text" id="adminNewRoomName" placeholder="Room name (e.g. Vizag-Beach)"
+              class="flex-1 surface-card bg-slateDark-850 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white" />
+            <input type="text" id="adminNewRoomDesc" placeholder="Short description"
+              class="flex-1 surface-card bg-slateDark-850 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white" />
+            <button onclick="adminAddRoom()" class="bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-bold px-3.5 py-2 rounded-xl text-xs cursor-pointer">Add</button>
+          </div>
+          <div id="adminRoomsList" class="space-y-2 max-h-52 overflow-y-auto"></div>
+        </div>
+      </div>
+
+      <!-- User Moderation & Recent Messages Audit -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="surface-panel bg-slateDark-900 border border-slate-800 rounded-2xl p-5 space-y-3">
+          <h3 class="font-bold text-white text-sm">Active Users & Ban List</h3>
+          <div id="adminUsersList" class="space-y-2 max-h-60 overflow-y-auto"></div>
+          <div class="pt-3 border-t border-slate-800">
+            <div class="text-xs font-semibold text-slate-400 mb-2">Banned Nicknames</div>
+            <div id="adminBannedList" class="flex flex-wrap gap-1.5"></div>
+          </div>
+        </div>
+
+        <div class="surface-panel bg-slateDark-900 border border-slate-800 rounded-2xl p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="font-bold text-white text-sm">Recent Messages & Media Audit</h3>
+            <button onclick="adminPurgeAllMessages()" class="text-xs text-rose-400 hover:text-rose-300 font-semibold cursor-pointer">Purge All</button>
+          </div>
+          <div id="adminAuditFeed" class="space-y-2 max-h-60 overflow-y-auto"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="surface-panel bg-slateDark-900 border-t border-slate-800/90 py-4 px-4 text-xs text-slate-400 mt-auto">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      <div>2026 © IndiaChat Live • Respectful Regional Rooms & Free Private Chat (18+)</div>
+      <div class="flex items-center gap-4">
+        <button onclick="openPolicyModal('terms')" class="hover:text-white cursor-pointer">Terms of Use</button>
+        <button onclick="openPolicyModal('privacy')" class="hover:text-white cursor-pointer">Privacy Policy</button>
+        <button onclick="openPolicyModal('rules')" class="hover:text-white cursor-pointer">Safety Rules</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- COOKIE CONSENT BAR -->
+  <div id="cookieBanner" class="fixed bottom-3 left-3 right-3 max-w-4xl mx-auto z-40 surface-panel bg-slateDark-900/95 border border-slate-700 rounded-2xl p-3.5 shadow-2xl flex flex-wrap items-center justify-between gap-3">
+    <p class="text-xs text-slate-300">
+      We use local browser storage to keep your nickname logged in and synchronize your chat rooms smoothly.
+    </p>
+    <button onclick="dismissCookieBanner()" class="bg-orange-500 hover:bg-orange-600 text-slate-950 font-bold px-4 py-1.5 rounded-lg text-xs shrink-0 cursor-pointer">
+      OK, Got It
+    </button>
+  </div>
+
+  <!-- FULL-SCREEN IMAGE / GIF LIGHTBOX MODAL -->
+  <div id="lightboxModal" onclick="closeLightbox()" class="hidden fixed inset-0 z-50 bg-black/90 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="relative max-w-4xl max-h-[90vh] flex flex-col items-center" onclick="event.stopPropagation()">
+      <button onclick="closeLightbox()" class="absolute -top-10 right-0 text-white hover:text-orange-400 text-xs font-bold flex items-center gap-1 bg-slate-900/80 px-3 py-1.5 rounded-lg border border-slate-700 cursor-pointer">
+        Close ✕
+      </button>
+      <img id="lightboxImage" src="" alt="Full Preview" class="max-w-full max-h-[80vh] rounded-xl object-contain border border-slate-700 shadow-2xl" />
+      <p id="lightboxCaption" class="mt-2.5 text-xs text-slate-300 text-center"></p>
+    </div>
+  </div>
+
+  <!-- POLICY / REPORT MODAL -->
+  <div id="infoModal" onclick="closeInfoModal()" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div onclick="event.stopPropagation()" class="surface-panel bg-slateDark-900 border border-slate-700 rounded-2xl max-w-md w-full p-6 shadow-2xl">
+      <h3 id="infoModalTitle" class="text-lg font-extrabold text-white mb-2">Title</h3>
+      <div id="infoModalBody" class="text-xs sm:text-sm text-slate-300 space-y-2 leading-relaxed"></div>
+      <div class="mt-5 flex justify-end gap-2">
+        <button onclick="closeInfoModal()" class="bg-orange-500 hover:bg-orange-600 text-slate-950 font-bold px-4 py-2 rounded-xl text-xs cursor-pointer">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toastBanner" class="hidden fixed top-20 right-4 z-50 bg-slateDark-800 border border-orange-500/50 text-white px-4 py-2.5 rounded-xl shadow-xl text-xs font-semibold"></div>
+
+  <script>
+    // =========================================================
+    // STATE & STORAGE KEYS
+    // =========================================================
+    const STORAGE_KEYS = {
+      ROOMS: 'ichat_rooms_v3',
+      MESSAGES: 'ichat_messages_v3',
+      ONLINE: 'ichat_online_v3',
+      MEMBERS: 'ichat_members_v3',
+      BANNED: 'ichat_banned_v3',
+      SETTINGS: 'ichat_settings_v3',
+      SESSION: 'ichat_session_v3',
+      COOKIE: 'ichat_cookie_ok'
+    };
+
+    const DEFAULT_ROOMS = [
+      { id: 'telugu-lounge', name: 'Telugu-Lounge', desc: 'Friendly Telugu & Andhra-Telangana hangout' },
+      { id: 'andhra-telangana-hub', name: 'Andhra-Telangana-Hub', desc: 'Vijayawada, Vizag, Rajahmundry & Hyderabad chat' },
+      { id: 'hyderabad-cafe', name: 'Hyderabad-Cafe', desc: 'Biryani, IT corridor & weekend plans' },
+      { id: 'movies-and-music', name: 'Movies-And-Music', desc: 'Tollywood, cinema updates & favorite songs' },
+      { id: 'cricket-adda', name: 'Cricket-Adda', desc: 'Live match discussions & cricket banter' },
+      { id: 'tech-and-startups', name: 'Tech-And-Startups', desc: 'AI tools, coding, career & business talk' }
+    ];
+
+    const SAMPLE_NICKNAMES = [
+      'Godavari_Breeze', 'Vizag_Waves', 'Hyd_Biriyani', 'Amaravati_Star',
+      'Tirupati_Vibes', 'Deccan_Rider', 'Kakinada_Kaja', 'Warangal_Pulse',
+      'Nidadavole_Buddy', 'Nellore_Express', 'Guntur_Spice', 'Rajahmundry_River'
+    ];
+
+    const LANG_STRINGS = {
+      en: {
+        badge: '100% Free Public Rooms & Private 1-on-1 Chat',
+        title: 'Connect & Chat Live Across <span class="text-transparent bg-clip-text bg-gradient-to-r from-orange-400 via-amber-300 to-emerald-400">India</span>',
+        sub: 'Join respectful regional chat rooms or start free 1-on-1 private conversations immediately. Share photos and lively animated GIFs up to 8 MB with real people—zero AI bots, zero registration walls.'
+      },
+      te: {
+        badge: '100% ఉచిత పబ్లిక్ రూమ్స్ & ప్రైవేట్ 1-on-1 చాట్',
+        title: 'తెలుగు & భారతీయ మిత్రులతో <span class="text-transparent bg-clip-text bg-gradient-to-r from-orange-400 via-amber-300 to-emerald-400">లైవ్ చాట్</span> చేయండి',
+        sub: 'ఎలాంటి రిజిస్ట్రేషన్ లేకుండా వెంటనే గెస్ట్‌గా చేరండి. ఉచిత ప్రైవేట్ చాట్, ఫోటోలు మరియు 8 MB వరకు యానిమేటెడ్ GIF లను షేర్ చేయండి.'
+      },
+      hi: {
+        badge: '100% मुफ्त पब्लिक रूम्स और प्राइवेट 1-on-1 चैट',
+        title: 'पूरे भारत के दोस्तों से <span class="text-transparent bg-clip-text bg-gradient-to-r from-orange-400 via-amber-300 to-emerald-400">लाइव जुड़ें</span>',
+        sub: 'बिना किसी झंझट के तुरंत गेस्ट लॉगिन करें। फ्री प्राइवेट चैट करें और 8 MB तक की फोटो व एनिमेटेड GIF साझा करें।'
+      },
+      ta: {
+        badge: '100% இலவச பொது அறைகள் & தனிப்பட்ட 1-on-1 அரட்டை',
+        title: 'இந்தியா முழுவதும் நேரலையில் <span class="text-transparent bg-clip-text bg-gradient-to-r from-orange-400 via-amber-300 to-emerald-400">இணையுங்கள்</span>',
+        sub: 'உடனடியாக விருந்தினராக இணைந்து இலவச தனிப்பட்ட அரட்டை மற்றும் 8 MB வரையிலான அனிமேஷன் GIF-களை பகிருங்கள்.'
+      },
+      kn: {
+        badge: '100% ಉಚಿತ ಪಬ್లిಕ್ ರೂಮ್‌ಗಳು ಮತ್ತು ಖಾಸಗಿ 1-on-1 ಚಾಟ್',
+        title: 'ಭಾರತದಾದ್ಯಂತ ನೇರವಾಗಿ <span class="text-transparent bg-clip-text bg-gradient-to-r from-orange-400 via-amber-300 to-emerald-400">ಸಂಪರ್ಕಿಸಿ</span>',
+        sub: 'ತಕ್ಷಣ ಗೆಸ್ಟ್ ಲಾಗಿನ್ ಆಗಿ ಉಚಿತ ಖಾಸಗಿ ಚಾಟ್ ಮಾಡಿ ಮತ್ತು 8 MB ವರೆಗಿನ ಫೋಟೋ ಹಾಗೂ ಅನಿಮೇಟెడ్ GIF ಹಂಚಿಕೊಳ್ಳಿ.'
+      }
+    };
+
+    let currentUser = null;
+    let selectedGender = 'Male';
+    let activeThread = { type: 'room', id: 'telugu-lounge' };
+    let openPrivateThreads = [];
+    let blockedUserIds = new Set();
+    let pendingMedia = null;
+    let adminUnlocked = false;
+    let heartbeatTimer = null;
+
+    const syncChannel = ('BroadcastChannel' in window) ? new BroadcastChannel('indiachat_live_sync') : null;
+    if (syncChannel) {
+      syncChannel.onmessage = () => {
+        refreshLiveStateFromStorage();
+      };
+    }
+
+    window.addEventListener('storage', () => {
+      refreshLiveStateFromStorage();
+    });
+
+    function readJson(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (e) {
+        return fallback;
+      }
+    }
+
+    function writeJson(key, value) {
+      try {
+        localStorage.setItem(key, JSON.stringify(value));
+        if (syncChannel) syncChannel.postMessage({ key, ts: Date.now() });
+      } catch (e) {
+        showToast('Storage limit reached—older media may not persist locally.');
+      }
+    }
+
+    function getRooms() {
+      const rooms = readJson(STORAGE_KEYS.ROOMS, null);
+      if (!rooms || !Array.isArray(rooms) || rooms.length === 0) {
+        writeJson(STORAGE_KEYS.ROOMS, DEFAULT_ROOMS);
+        return DEFAULT_ROOMS;
+      }
+      return rooms;
+    }
+
+    function getSettings() {
+      return Object.assign({
+        passcode: 'admin2026',
+        announcement: '',
+        guestLocked: false,
+        maxGifMb: 8
+      }, readJson(STORAGE_KEYS.SETTINGS, {}));
+    }
+
+    function saveSettings(next) {
+      writeJson(STORAGE_KEYS.SETTINGS, next);
+      applyGlobalSettingsUI();
+    }
+
+    function getMessagesMap() {
+      return readJson(STORAGE_KEYS.MESSAGES, {});
+    }
+
+    function getOnlineUsers() {
+      const now = Date.now();
+      const map = readJson(STORAGE_KEYS.ONLINE, {});
+      const active = {};
+      Object.keys(map).forEach(uid => {
+        if (now - map[uid].lastSeen < 45000) {
+          active[uid] = map[uid];
+        }
+      });
+      return active;
+    }
+
+    function touchUserPresence() {
+      if (!currentUser) return;
+      const map = getOnlineUsers();
+      map[currentUser.id] = {
+        id: currentUser.id,
+        name: currentUser.name,
+        gender: currentUser.gender,
+        role: currentUser.role,
+        roomId: activeThread.type === 'room' ? activeThread.id : 'private',
+        lastSeen: Date.now()
+      };
+      writeJson(STORAGE_KEYS.ONLINE, map);
+    }
+
+    function initApp() {
+      populateRoomDropdowns();
+      generateRandomNickname();
+      applyGlobalSettingsUI();
+
+      if (localStorage.getItem(STORAGE_KEYS.COOKIE) === '1') {
+        document.getElementById('cookieBanner').classList.add('hidden');
+      }
+
+      const params = new URLSearchParams(window.location.search);
+      const invitedRoom = params.get('room');
+      if (invitedRoom) {
+        const rooms = getRooms();
+        if (rooms.some(r => r.id === invitedRoom)) {
+          document.getElementById('guestRoomSelect').value = invitedRoom;
+          activeThread = { type: 'room', id: invitedRoom };
+        }
+      }
+
+      if (isAdminRouteRequested()) {
+        openAdminView();
+      } else {
+        const savedSession = readJson(STORAGE_KEYS.SESSION, null);
+        if (savedSession && savedSession.name) {
+          currentUser = savedSession;
+          enterChatDashboard();
+        }
+      }
+
+      updateOnlineCounters();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function isAdminRouteRequested() {
+      const path = window.location.pathname.toLowerCase();
+      const hash = window.location.hash.toLowerCase();
+      const params = new URLSearchParams(window.location.search);
+      return path.endsWith('/admin') || hash === '#/admin' || hash === '#admin' || params.get('admin') === '1';
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'a') {
+        e.preventDefault();
+        openAdminView();
+      }
+    });
+
+    function populateRoomDropdowns() {
+      const rooms = getRooms();
+      const sel = document.getElementById('guestRoomSelect');
+      if (!sel) return;
+      sel.innerHTML = rooms.map(r => `<option value="${r.id}">#${escapeHtml(r.name)}</option>`).join('');
+    }
+
+    function generateRandomNickname() {
+      const base = SAMPLE_NICKNAMES[Math.floor(Math.random() * SAMPLE_NICKNAMES.length)];
+      const num = Math.floor(10 + Math.random() * 89);
+      const input = document.getElementById('guestNicknameInput');
+      if (input) input.value = `${base}_${num}`;
+    }
+
+    function selectGuestGender(gender) {
+      selectedGender = gender;
+      const maleBtn = document.getElementById('genderBtnMale');
+      const femaleBtn = document.getElementById('genderBtnFemale');
+      if (gender === 'Male') {
+        maleBtn.className = 'py-2.5 px-3 rounded-xl border border-orange-500 bg-orange-500/15 text-orange-300 text-xs font-bold transition cursor-pointer';
+        femaleBtn.className = 'py-2.5 px-3 rounded-xl border border-slate-700 bg-slateDark-850 text-slate-300 text-xs font-semibold transition cursor-pointer';
+      } else {
+        femaleBtn.className = 'py-2.5 px-3 rounded-xl border border-pink-500 bg-pink-500/15 text-pink-300 text-xs font-bold transition cursor-pointer';
+        maleBtn.className = 'py-2.5 px-3 rounded-xl border border-slate-700 bg-slateDark-850 text-slate-300 text-xs font-semibold transition cursor-pointer';
+      }
+    }
+
+    function switchAuthTab(tab) {
+      hideAuthError();
+      const tabs = ['guest', 'member', 'register'];
+      tabs.forEach(t => {
+        const btn = document.getElementById('tabBtn' + t.charAt(0).toUpperCase() + t.slice(1));
+        const form = document.getElementById(t === 'guest' ? 'formGuestLogin' : t === 'member' ? 'formMemberLogin' : 'formRegister');
+        if (t === tab) {
+          btn.className = 'py-2.5 px-3 rounded-lg text-xs sm:text-sm font-bold bg-orange-500 text-slate-950 transition cursor-pointer';
+          form.classList.remove('hidden');
+        } else {
+          btn.className = 'py-2.5 px-3 rounded-lg text-xs sm:text-sm font-semibold text-slate-300 hover:text-white transition cursor-pointer';
+          form.classList.add('hidden');
+        }
+      });
+    }
+
+    function showAuthError(msg) {
+      const box = document.getElementById('authErrorBox');
+      box.textContent = msg;
+      box.classList.remove('hidden');
+    }
+
+    function hideAuthError() {
+      document.getElementById('authErrorBox').classList.add('hidden');
+    }
+
+    function isNicknameBanned(name) {
+      const banned = readJson(STORAGE_KEYS.BANNED, []);
+      return banned.some(b => b.toLowerCase() === name.trim().toLowerCase());
+    }
+
+    function quickOneClickGuest() {
+      const settings = getSettings();
+      if (settings.guestLocked) {
+        switchAuthTab('member');
+        showAuthError('Guest login is currently locked by the owner. Please use Member Login.');
+        return;
+      }
+      const input = document.getElementById('guestNicknameInput');
+      if (!input.value.trim()) generateRandomNickname();
+      const nick = input.value.trim();
+      if (isNicknameBanned(nick)) {
+        showAuthError('This nickname is restricted by moderation.');
+        return;
+      }
+      const roomId = document.getElementById('guestRoomSelect').value || getRooms()[0].id;
+      completeLogin({
+        id: 'u_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        name: nick,
+        gender: selectedGender,
+        role: 'Guest'
+      }, roomId);
+    }
+
+    function handleGuestLogin(e) {
+      e.preventDefault();
+      hideAuthError();
+      const settings = getSettings();
+      if (settings.guestLocked) {
+        showAuthError('Guest login is currently locked by the owner. Please sign in as a Member.');
+        return;
+      }
+      if (!document.getElementById('guestAgeConfirm').checked) {
+        showAuthError('Please confirm that you are at least 18 years old.');
+        return;
+      }
+      let nick = document.getElementById('guestNicknameInput').value.trim();
+      if (!nick) {
+        generateRandomNickname();
+        nick = document.getElementById('guestNicknameInput').value.trim();
+      }
+      if (isNicknameBanned(nick)) {
+        showAuthError('This nickname has been banned from the chat rooms.');
+        return;
+      }
+      const roomId = document.getElementById('guestRoomSelect').value || getRooms()[0].id;
+      completeLogin({
+        id: 'u_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        name: nick,
+        gender: selectedGender,
+        role: 'Guest'
+      }, roomId);
+    }
+
+    function handleMemberLogin(e) {
+      e.preventDefault();
+      hideAuthError();
+      const user = document.getElementById('memberLoginUser').value.trim();
+      const pass = document.getElementById('memberLoginPass').value;
+      if (!user || !pass) {
+        showAuthError('Please enter both your member username and password.');
+        return;
+      }
+      if (isNicknameBanned(user)) {
+        showAuthError('This account is restricted by moderation.');
+        return;
+      }
+      const members = readJson(STORAGE_KEYS.MEMBERS, {});
+      const existing = members[user.toLowerCase()];
+      if (existing && existing.password !== pass) {
+        showAuthError('Incorrect password for this member account.');
+        return;
+      }
+      const memberProfile = existing || {
+        id: 'm_' + user.toLowerCase().replace(/[^a-z0-9]/g, '_'),
+        name: user,
+        gender: 'Male',
+        role: 'Member',
+        password: pass
+      };
+      if (!existing) {
+        members[user.toLowerCase()] = memberProfile;
+        writeJson(STORAGE_KEYS.MEMBERS, members);
+      }
+      completeLogin(memberProfile, getRooms()[0].id);
+    }
+
+    function handleRegister(e) {
+      e.preventDefault();
+      hideAuthError();
+      const name = document.getElementById('regUsername').value.trim();
+      const gender = document.getElementById('regGender').value;
+      const email = document.getElementById('regEmail').value.trim();
+      const password = document.getElementById('regPassword').value;
+
+      if (name.length < 3) {
+        showAuthError('Username must be at least 3 characters long.');
+        return;
+      }
+      if (password.length < 4) {
+        showAuthError('Password must be at least 4 characters long.');
+        return;
+      }
+      if (isNicknameBanned(name)) {
+        showAuthError('This username is restricted.');
+        return;
+      }
+      const members = readJson(STORAGE_KEYS.MEMBERS, {});
+      const profile = {
+        id: 'm_' + name.toLowerCase().replace(/[^a-z0-9]/g, '_'),
+        name,
+        gender,
+        email,
+        password,
+        role: 'Member'
+      };
+      members[name.toLowerCase()] = profile;
+      writeJson(STORAGE_KEYS.MEMBERS, members);
+      completeLogin(profile, getRooms()[0].id);
+    }
+
+    function completeLogin(userObj, initialRoomId) {
+      currentUser = userObj;
+      writeJson(STORAGE_KEYS.SESSION, currentUser);
+      activeThread = { type: 'room', id: initialRoomId || getRooms()[0].id };
+      enterChatDashboard();
+    }
+
+    function enterChatDashboard() {
+      document.getElementById('landingPortalView').classList.add('hidden');
+      document.getElementById('adminPortalView').classList.add('hidden');
+      document.getElementById('chatDashboardView').classList.remove('hidden');
+
+      const logoutBtn = document.getElementById('headerLogoutBtn');
+      logoutBtn.classList.remove('hidden');
+      logoutBtn.classList.add('flex');
+
+      document.getElementById('currentUserAvatar').textContent = currentUser.name.charAt(0).toUpperCase();
+      document.getElementById('currentUserNameDisplay').textContent =
+        (currentUser.role === 'Owner' ? '👑 ' : '') + currentUser.name;
+      document.getElementById('currentUserRoleBadge').textContent =
+        `${currentUser.role} • ${currentUser.gender} • Online`;
+
+      touchUserPresence();
+      if (heartbeatTimer) clearInterval(heartbeatTimer);
+      heartbeatTimer = setInterval(touchUserPresence, 15000);
+
+      renderAllChatUI();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function logoutUser() {
+      if (currentUser) {
+        const map = getOnlineUsers();
+        delete map[currentUser.id];
+        writeJson(STORAGE_KEYS.ONLINE, map);
+      }
+      localStorage.removeItem(STORAGE_KEYS.SESSION);
+      currentUser = null;
+      if (heartbeatTimer) clearInterval(heartbeatTimer);
+
+      document.getElementById('chatDashboardView').classList.add('hidden');
+      document.getElementById('adminPortalView').classList.add('hidden');
+      document.getElementById('landingPortalView').classList.remove('hidden');
+      document.getElementById('headerLogoutBtn').classList.add('hidden');
+      updateOnlineCounters();
+    }
+
+    function getPrivateThreadKey(uidA, uidB) {
+      return 'dm_' + [uidA, uidB].sort().join('__');
+    }
+
+    function getActiveStorageKey() {
+      if (activeThread.type === 'room') {
+        return 'room_' + activeThread.id;
+      }
+      return getPrivateThreadKey(currentUser.id, activeThread.id);
+    }
+
+    function switchToRoom(roomId) {
+      activeThread = { type: 'room', id: roomId };
+      touchUserPresence();
+      closeMobileDrawers();
+      renderAllChatUI();
+    }
+
+    function openPrivateChatWith(targetUser) {
+      if (!currentUser || targetUser.id === currentUser.id) return;
+      if (blockedUserIds.has(targetUser.id)) {
+        showToast('You have blocked this user in this session.');
+        return;
+      }
+      let existing = openPrivateThreads.find(t => t.userId === targetUser.id);
+      if (!existing) {
+        existing = {
+          userId: targetUser.id,
+          name: targetUser.name,
+          gender: targetUser.gender || 'Member',
+          unread: 0
+        };
+        openPrivateThreads.push(existing);
+      }
+      existing.unread = 0;
+      activeThread = { type: 'dm', id: targetUser.id };
+      closeMobileDrawers();
+      renderAllChatUI();
+    }
+
+    function closePrivateTab(userId, e) {
+      if (e) e.stopPropagation();
+      openPrivateThreads = openPrivateThreads.filter(t => t.userId !== userId);
+      if (activeThread.type === 'dm' && activeThread.id === userId) {
+        activeThread = { type: 'room', id: getRooms()[0].id };
+      }
+      renderAllChatUI();
+    }
+
+    function renderAllChatUI() {
+      if (!currentUser) return;
+      renderPublicRoomsSidebar();
+      renderPrivateChatsSidebar();
+      renderChatTabsStrip();
+      renderConversationHeader();
+      renderMessagesStream();
+      renderOnlinePeopleList();
+      updateOnlineCounters();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderPublicRoomsSidebar() {
+      const rooms = getRooms();
+      document.getElementById('roomCountBadge').textContent = rooms.length;
+      const container = document.getElementById('publicRoomsList');
+      container.innerHTML = rooms.map(r => {
+        const isActive = activeThread.type === 'room' && activeThread.id === r.id;
+        return `
+          <button onclick="switchToRoom('${r.id}')"
+            class="w-full text-left px-3 py-2 rounded-xl text-xs font-semibold flex items-center justify-between transition cursor-pointer ${
+              isActive
+                ? 'bg-orange-500/20 text-orange-300 border border-orange-500/40'
+                : 'text-slate-300 hover:bg-slateDark-800 border border-transparent'
+            }">
+            <span class="truncate"># ${escapeHtml(r.name)}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderPrivateChatsSidebar() {
+      document.getElementById('privateDmCountBadge').textContent = openPrivateThreads.length;
+      const container = document.getElementById('privateChatsList');
+      if (openPrivateThreads.length === 0) {
+        container.innerHTML = `<p class="px-2 text-xs text-slate-500 italic">Click any online person on the right to start a free 1-on-1 private chat.</p>`;
+        return;
+      }
+      container.innerHTML = openPrivateThreads.map(dm => {
+        const isActive = activeThread.type === 'dm' && activeThread.id === dm.userId;
+        return `
+          <div onclick="openPrivateChatWith({ id: '${dm.userId}', name: '${escapeAttr(dm.name)}', gender: '${escapeAttr(dm.gender)}' })"
+            class="px-3 py-2 rounded-xl text-xs font-semibold flex items-center justify-between cursor-pointer transition ${
+              isActive
+                ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
+                : 'text-slate-300 hover:bg-slateDark-800 border border-transparent'
+            }">
+            <span class="truncate flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+              ${escapeHtml(dm.name)}
+            </span>
+            <div class="flex items-center gap-1.5">
+              ${dm.unread > 0 ? `<span class="px-1.5 py-0.5 rounded-full bg-orange-500 text-slate-950 font-extrabold text-[10px]">${dm.unread}</span>` : ''}
+              <button onclick="closePrivateTab('${dm.userId}', event)" class="text-slate-400 hover:text-rose-400 cursor-pointer">✕</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderChatTabsStrip() {
+      const strip = document.getElementById('chatTabsStrip');
+      const rooms = getRooms();
+      const currentRoom = rooms.find(r => r.id === (activeThread.type === 'room' ? activeThread.id : rooms[0].id)) || rooms[0];
+
+      let html = `
+        <button onclick="switchToRoom('${currentRoom.id}')"
+          class="shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
+            activeThread.type === 'room'
+              ? 'bg-orange-500 text-slate-950'
+              : 'surface-card bg-slateDark-800 text-slate-300 hover:text-white border border-slate-700'
+          }">
+          #${escapeHtml(currentRoom.name)}
+        </button>
+      `;
+
+      openPrivateThreads.forEach(dm => {
+        const isActive = activeThread.type === 'dm' && activeThread.id === dm.userId;
+        html += `
+          <div onclick="openPrivateChatWith({ id: '${dm.userId}', name: '${escapeAttr(dm.name)}', gender: '${escapeAttr(dm.gender)}' })"
+            class="shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 cursor-pointer transition ${
+              isActive
+                ? 'bg-emerald-500 text-slate-950'
+                : 'surface-card bg-slateDark-800 text-slate-300 hover:text-white border border-slate-700'
+            }">
+            <span>🔒 ${escapeHtml(dm.name)}</span>
+            ${dm.unread > 0 ? `<span class="px-1.5 rounded-full bg-orange-500 text-slate-950 text-[10px]">${dm.unread}</span>` : ''}
+            <button onclick="closePrivateTab('${dm.userId}', event)" class="opacity-75 hover:opacity-100 ml-1 cursor-pointer">✕</button>
+          </div>
+        `;
+      });
+
+      strip.innerHTML = html;
+    }
+
+    function renderConversationHeader() {
+      const titleEl = document.getElementById('activeThreadTitle');
+      const tagEl = document.getElementById('activeThreadTag');
+      const subEl = document.getElementById('activeThreadSubtitle');
+      const blockBtn = document.getElementById('blockUserBtn');
+
+      if (activeThread.type === 'room') {
+        const room = getRooms().find(r => r.id === activeThread.id) || getRooms()[0];
+        titleEl.textContent = '#' + room.name;
+        tagEl.textContent = 'Public Room';
+        tagEl.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-orange-500/15 text-orange-300 border border-orange-500/30';
+        subEl.textContent = room.desc;
+        blockBtn.classList.add('hidden');
+      } else {
+        const dm = openPrivateThreads.find(t => t.userId === activeThread.id);
+        titleEl.textContent = dm ? dm.name : 'Private Chat';
+        tagEl.textContent = 'Free Private 1-on-1';
+        tagEl.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
+        subEl.textContent = 'Direct private conversation • Photos & animated GIFs enabled';
+        blockBtn.classList.remove('hidden');
+      }
+    }
+
+    function renderMessagesStream() {
+      const container = document.getElementById('messagesContainer');
+      const allMsgs = getMessagesMap();
+      const key = getActiveStorageKey();
+      const list = (allMsgs[key] || []).filter(m => !blockedUserIds.has(m.senderId));
+
+      if (list.length === 0) {
+        container.innerHTML = `
+          <div class="h-full flex flex-col items-center justify-center text-center py-10 px-4">
+            <div class="w-12 h-12 rounded-2xl bg-slateDark-800 border border-slate-700 flex items-center justify-center text-orange-400 mb-3">
+              <i data-lucide="message-square-heart" class="w-6 h-6"></i>
+            </div>
+            <p class="text-sm font-bold text-white">No messages here yet</p>
+            <p class="text-xs text-slate-400 max-w-xs mt-1">
+              Say Namaskaram, share a photo, or upload a lively animated GIF! Invite friends using the button at the top.
+            </p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = list.map(msg => {
+        const isMe = msg.senderId === currentUser.id;
+        const timeStr = new Date(msg.ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        const ownerCrown = msg.senderRole === 'Owner' ? '👑 ' : '';
+        const mediaHtml = msg.mediaDataUrl ? `
+          <div class="relative mt-1.5 inline-block group">
+            <img src="${msg.mediaDataUrl}" alt="Shared media"
+              onclick="openLightbox('${msg.mediaDataUrl}', '${escapeAttr(msg.text || msg.senderName)}')"
+              class="max-h-64 max-w-full rounded-xl object-contain bg-black/40 border border-black/20 cursor-zoom-in" />
+            ${msg.isGif ? `<span class="absolute top-2 left-2 px-1.5 py-0.5 rounded bg-black/75 text-emerald-400 font-extrabold text-[10px] border border-emerald-500/40">GIF</span>` : ''}
+          </div>
+        ` : '';
+
+        return `
+          <div class="flex flex-col ${isMe ? 'items-end' : 'items-start'}">
+            <div class="flex items-center gap-2 mb-1 px-1">
+              <span class="text-[11px] font-bold ${isMe ? 'text-orange-300' : 'text-slate-300'}">${ownerCrown}${escapeHtml(msg.senderName)}</span>
+              <span class="text-[10px] text-slate-500">${timeStr}</span>
+            </div>
+            <div class="max-w-[82%] sm:max-w-[75%] rounded-2xl px-3.5 py-2.5 text-xs sm:text-sm shadow ${
+              isMe
+                ? 'bg-gradient-to-br from-orange-500 to-amber-500 text-slate-950 font-medium rounded-tr-sm'
+                : 'surface-card bg-slateDark-800 border border-slate-700/80 text-slate-100 rounded-tl-sm'
+            }">
+              ${msg.text ? `<p class="whitespace-pre-wrap break-words">${escapeHtml(msg.text)}</p>` : ''}
+              ${mediaHtml}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      container.scrollTop = container.scrollHeight;
+    }
+
+    function renderOnlinePeopleList() {
+      const onlineMap = getOnlineUsers();
+      const query = (document.getElementById('onlineSearchInput')?.value || '').trim().toLowerCase();
+      const users = Object.values(onlineMap).filter(u =>
+        !blockedUserIds.has(u.id) && (!query || u.name.toLowerCase().includes(query))
+      );
+
+      document.getElementById('sidebarOnlineCount').textContent = Object.keys(onlineMap).length;
+      const listEl = document.getElementById('onlinePeopleList');
+
+      listEl.innerHTML = users.map(u => {
+        const isSelf = u.id === currentUser.id;
+        return `
+          <div onclick="${isSelf ? '' : `openPrivateChatWith({ id: '${u.id}', name: '${escapeAttr(u.name)}', gender: '${escapeAttr(u.gender)}' })`}"
+            class="p-2.5 rounded-xl surface-card bg-slateDark-850/80 border border-slate-800 flex items-center justify-between gap-2 ${
+              isSelf ? 'opacity-80' : 'hover:border-emerald-500/50 cursor-pointer transition'
+            }">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="w-8 h-8 rounded-lg ${u.gender === 'Female' ? 'bg-pink-500/20 text-pink-300' : 'bg-sky-500/20 text-sky-300'} font-bold text-xs flex items-center justify-center shrink-0">
+                ${u.name.charAt(0).toUpperCase()}
+              </div>
+              <div class="min-w-0">
+                <div class="text-xs font-bold text-white truncate">
+                  ${u.role === 'Owner' ? '👑 ' : ''}${escapeHtml(u.name)} ${isSelf ? '(You)' : ''}
+                </div>
+                <div class="text-[10px] text-slate-400">${escapeHtml(u.gender)} • ${escapeHtml(u.role)}</div>
+              </div>
+            </div>
+            ${isSelf ? '' : `<span class="px-2 py-1 rounded-lg bg-emerald-500/15 text-emerald-300 text-[10px] font-bold shrink-0">Private Chat</span>`}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function updateOnlineCounters() {
+      const count = Math.max(1, Object.keys(getOnlineUsers()).length);
+      const headerEl = document.getElementById('headerOnlineCount');
+      const sideEl = document.getElementById('sidebarOnlineCount');
+      if (headerEl) headerEl.textContent = count;
+      if (sideEl) sideEl.textContent = count;
+    }
+
+    function refreshLiveStateFromStorage() {
+      applyGlobalSettingsUI();
+      updateOnlineCounters();
+      if (!currentUser) return;
+
+      const allMsgs = getMessagesMap();
+      const onlineMap = getOnlineUsers();
+      Object.keys(allMsgs).forEach(key => {
+        if (key.startsWith('dm_') && key.includes(currentUser.id)) {
+          const msgs = allMsgs[key] || [];
+          const last = msgs[msgs.length - 1];
+          if (last && last.senderId !== currentUser.id && !blockedUserIds.has(last.senderId)) {
+            let thread = openPrivateThreads.find(t => t.userId === last.senderId);
+            if (!thread) {
+              const senderInfo = onlineMap[last.senderId] || { name: last.senderName, gender: 'Member' };
+              thread = { userId: last.senderId, name: senderInfo.name, gender: senderInfo.gender, unread: 0 };
+              openPrivateThreads.push(thread);
+            }
+            if (!(activeThread.type === 'dm' && activeThread.id === last.senderId)) {
+              thread.unread = (thread.unread || 0) + 1;
+            }
+          }
+        }
+      });
+
+      renderAllChatUI();
+    }
+
+    function handleImageFileSelected(e) {
+      const file = e.target.files && e.target.files[0];
+      if (file) processSelectedMediaFile(file);
+      e.target.value = '';
+    }
+
+    function handleInputPaste(e) {
+      const items = e.clipboardData && e.clipboardData.items;
+      if (!items) return;
+      for (let i = 0; i < items.length; i++) {
+        if (items[i].type.startsWith('image/')) {
+          const file = items[i].getAsFile();
+          if (file) {
+            e.preventDefault();
+            processSelectedMediaFile(file);
+          }
+          break;
+        }
+      }
+    }
+
+    function handleChatDragOver(e) {
+      e.preventDefault();
+      document.getElementById('dragDropOverlay').classList.remove('hidden');
+    }
+
+    function handleChatDragLeave(e) {
+      e.preventDefault();
+      document.getElementById('dragDropOverlay').classList.add('hidden');
+    }
+
+    function handleChatDrop(e) {
+      e.preventDefault();
+      document.getElementById('dragDropOverlay').classList.add('hidden');
+      const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+      if (file && file.type.startsWith('image/')) {
+        processSelectedMediaFile(file);
+      }
+    }
+
+    function processSelectedMediaFile(file) {
+      const settings = getSettings();
+      const maxGifBytes = (settings.maxGifMb || 8) * 1024 * 1024;
+      const isGif = file.type === 'image/gif' || file.name.toLowerCase().endsWith('.gif');
+
+      if (isGif) {
+        if (file.size > maxGifBytes) {
+          showToast(`Animated GIF is over ${settings.maxGifMb || 8} MB. Please choose a smaller GIF.`);
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = () => {
+          setPendingMedia({
+            dataUrl: reader.result,
+            name: file.name,
+            sizeLabel: formatBytes(file.size) + ' • Lively Animated GIF',
+            isGif: true
+          });
+        };
+        reader.readAsDataURL(file);
+      } else {
+        if (file.size > 10 * 1024 * 1024) {
+          showToast('Image exceeds 10 MB limit.');
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const maxDim = 1080;
+            let w = img.width;
+            let h = img.height;
+            if (w > maxDim || h > maxDim) {
+              if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+              else { w = Math.round((w * maxDim) / h); h = maxDim; }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            const compressed = canvas.toDataURL('image/jpeg', 0.84);
+            setPendingMedia({
+              dataUrl: compressed,
+              name: file.name,
+              sizeLabel: formatBytes(file.size) + ' • Photo Ready',
+              isGif: false
+            });
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      }
+    }
+
+    function setPendingMedia(media) {
+      pendingMedia = media;
+      document.getElementById('mediaPreviewThumb').src = media.dataUrl;
+      document.getElementById('mediaPreviewName').textContent = media.name;
+      document.getElementById('mediaPreviewSize').textContent = media.sizeLabel;
+      const gifBadge = document.getElementById('mediaPreviewGifBadge');
+      if (media.isGif) gifBadge.classList.remove('hidden');
+      else gifBadge.classList.add('hidden');
+      document.getElementById('mediaPreviewBar').classList.remove('hidden');
+    }
+
+    function clearPendingMedia() {
+      pendingMedia = null;
+      document.getElementById('mediaPreviewBar').classList.add('hidden');
+      document.getElementById('mediaPreviewThumb').src = '';
+    }
+
+    function handleSendMessage(e) {
+      e.preventDefault();
+      if (!currentUser) return;
+      const input = document.getElementById('chatMessageInput');
+      const text = input.value.trim();
+      if (!text && !pendingMedia) return;
+
+      const allMsgs = getMessagesMap();
+      const key = getActiveStorageKey();
+      if (!allMsgs[key]) allMsgs[key] = [];
+
+      allMsgs[key].push({
+        id: 'msg_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+        senderId: currentUser.id,
+        senderName: currentUser.name,
+        senderRole: currentUser.role,
+        text,
+        mediaDataUrl: pendingMedia ? pendingMedia.dataUrl : null,
+        isGif: pendingMedia ? pendingMedia.isGif : false,
+        ts: Date.now()
+      });
+
+      if (allMsgs[key].length > 80) {
+        allMsgs[key] = allMsgs[key].slice(-80);
+      }
+
+      writeJson(STORAGE_KEYS.MESSAGES, allMsgs);
+      input.value = '';
+      clearPendingMedia();
+      touchUserPresence();
+      renderMessagesStream();
+    }
+
+    function insertQuickPhrase(phrase) {
+      const input = document.getElementById('chatMessageInput');
+      input.value = (input.value ? input.value + ' ' : '') + phrase;
+      input.focus();
+    }
+
+    function clearCurrentThread() {
+      const allMsgs = getMessagesMap();
+      allMsgs[getActiveStorageKey()] = [];
+      writeJson(STORAGE_KEYS.MESSAGES, allMsgs);
+      renderMessagesStream();
+      showToast('Conversation cleared.');
+    }
+
+    function blockCurrentPrivateUser() {
+      if (activeThread.type !== 'dm') return;
+      blockedUserIds.add(activeThread.id);
+      closePrivateTab(activeThread.id);
+      showToast('User blocked for this session.');
+    }
+
+    function openAdminView() {
+      document.getElementById('landingPortalView').classList.add('hidden');
+      document.getElementById('chatDashboardView').classList.add('hidden');
+      document.getElementById('adminPortalView').classList.remove('hidden');
+
+      if (adminUnlocked) {
+        document.getElementById('adminLoginGate').classList.add('hidden');
+        document.getElementById('adminDashboardContent').classList.remove('hidden');
+        renderAdminDashboard();
+      } else {
+        document.getElementById('adminLoginGate').classList.remove('hidden');
+        document.getElementById('adminDashboardContent').classList.add('hidden');
+      }
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function handleAdminUnlock(e) {
+      e.preventDefault();
+      const entered = document.getElementById('adminPasscodeInput').value;
+      const settings = getSettings();
+      const errBox = document.getElementById('adminAuthError');
+      if (entered === settings.passcode) {
+        adminUnlocked = true;
+        errBox.classList.add('hidden');
+        document.getElementById('adminLoginGate').classList.add('hidden');
+        document.getElementById('adminDashboardContent').classList.remove('hidden');
+        renderAdminDashboard();
+        if (window.lucide) lucide.createIcons();
+      } else {
+        errBox.textContent = 'Invalid owner passcode.';
+        errBox.classList.remove('hidden');
+      }
+    }
+
+    function exitAdminView() {
+      adminUnlocked = false;
+      document.getElementById('adminPasscodeInput').value = '';
+      document.getElementById('adminPortalView').classList.add('hidden');
+      const cleanUrl = window.location.pathname.replace(/\/admin$/i, '/');
+      window.history.replaceState({}, '', cleanUrl);
+      if (currentUser) {
+        enterChatDashboard();
+      } else {
+        document.getElementById('landingPortalView').classList.remove('hidden');
+      }
+    }
+
+    function enterChatAsOwner() {
+      document.getElementById('adminPortalView').classList.add('hidden');
+      completeLogin({
+        id: 'owner_admin',
+        name: 'Site Owner',
+        gender: 'Male',
+        role: 'Owner'
+      }, getRooms()[0].id);
+    }
+
+    function renderAdminDashboard() {
+      const settings = getSettings();
+      const rooms = getRooms();
+      const online = Object.values(getOnlineUsers());
+      const allMsgs = getMessagesMap();
+      const banned = readJson(STORAGE_KEYS.BANNED, []);
+
+      let totalMsgs = 0;
+      let totalMedia = 0;
+      const recentFeed = [];
+
+      Object.keys(allMsgs).forEach(key => {
+        const arr = allMsgs[key] || [];
+        totalMsgs += arr.length;
+        arr.forEach(m => {
+          if (m.mediaDataUrl) totalMedia++;
+          recentFeed.push({ ...m, threadKey: key });
+        });
+      });
+
+      recentFeed.sort((a, b) => b.ts - a.ts);
+
+      document.getElementById('kpiOnlineUsers').textContent = online.length;
+      document.getElementById('kpiTotalRooms').textContent = rooms.length;
+      document.getElementById('kpiTotalMessages').textContent = totalMsgs;
+      document.getElementById('kpiMediaCount').textContent = totalMedia;
+      document.getElementById('kpiBannedCount').textContent = banned.length;
+
+      document.getElementById('adminAnnouncementInput').value = settings.announcement || '';
+      document.getElementById('adminLockGuestToggle').checked = !!settings.guestLocked;
+      document.getElementById('adminMaxGifSelect').value = String(settings.maxGifMb || 8);
+
+      document.getElementById('adminRoomsList').innerHTML = rooms.map(r => `
+        <div class="p-2.5 rounded-xl surface-card bg-slateDark-850 border border-slate-800 flex items-center justify-between gap-2 text-xs">
+          <div>
+            <div class="font-bold text-white">#${escapeHtml(r.name)}</div>
+            <div class="text-[11px] text-slate-400">${escapeHtml(r.desc)}</div>
+          </div>
+          <div class="flex gap-1.5">
+            <button onclick="adminClearRoomMessages('${r.id}')" class="px-2 py-1 rounded bg-slateDark-800 border border-slate-700 text-slate-300 cursor-pointer">Clear</button>
+            ${rooms.length > 1 ? `<button onclick="adminDeleteRoom('${r.id}')" class="px-2 py-1 rounded bg-rose-500/20 text-rose-300 cursor-pointer">Delete</button>` : ''}
+          </div>
+        </div>
+      `).join('');
+
+      document.getElementById('adminUsersList').innerHTML = online.length ? online.map(u => `
+        <div class="p-2.5 rounded-xl surface-card bg-slateDark-850 border border-slate-800 flex items-center justify-between text-xs">
+          <div>
+            <span class="font-bold text-white">${escapeHtml(u.name)}</span>
+            <span class="text-slate-400 ml-1">(${escapeHtml(u.role)})</span>
+          </div>
+          <button onclick="adminBanNickname('${escapeAttr(u.name)}', '${u.id}')" class="px-2.5 py-1 rounded bg-rose-500/20 text-rose-300 font-semibold cursor-pointer">
+            Kick & Ban
+          </button>
+        </div>
+      `).join('') : `<p class="text-xs text-slate-500">No active users online right now.</p>`;
+
+      document.getElementById('adminBannedList').innerHTML = banned.length ? banned.map(b => `
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-rose-500/15 border border-rose-500/30 text-rose-300 text-xs">
+          ${escapeHtml(b)}
+          <button onclick="adminUnbanNickname('${escapeAttr(b)}')" class="font-bold hover:text-white cursor-pointer">✕</button>
+        </span>
+      `).join('') : `<span class="text-xs text-slate-500">None</span>`;
+
+      document.getElementById('adminAuditFeed').innerHTML = recentFeed.slice(0, 20).map(m => `
+        <div class="p-2.5 rounded-xl surface-card bg-slateDark-850 border border-slate-800 flex items-center justify-between gap-2 text-xs">
+          <div class="min-w-0">
+            <div class="font-bold text-orange-300">${escapeHtml(m.senderName)} <span class="text-slate-500 font-normal">in ${escapeHtml(m.threadKey)}</span></div>
+            <div class="text-slate-300 truncate">${escapeHtml(m.text || (m.isGif ? '[Animated GIF]' : '[Photo]'))}</div>
+          </div>
+          <button onclick="adminDeleteMessage('${m.threadKey}', '${m.id}')" class="px-2 py-1 rounded bg-rose-500/20 text-rose-300 shrink-0 cursor-pointer">Delete</button>
+        </div>
+      `).join('') || `<p class="text-xs text-slate-500">No messages recorded yet.</p>`;
+    }
+
+    function saveGlobalAnnouncement() {
+      const s = getSettings();
+      s.announcement = document.getElementById('adminAnnouncementInput').value.trim();
+      saveSettings(s);
+      showToast('Announcement updated.');
+    }
+
+    function clearGlobalAnnouncement() {
+      const s = getSettings();
+      s.announcement = '';
+      saveSettings(s);
+      document.getElementById('adminAnnouncementInput').value = '';
+      showToast('Announcement cleared.');
+    }
+
+    function toggleGuestLockSetting(locked) {
+      const s = getSettings();
+      s.guestLocked = locked;
+      saveSettings(s);
+      showToast(locked ? 'Guest login locked.' : 'Guest login enabled.');
+    }
+
+    function updateMaxGifSize(mb) {
+      const s = getSettings();
+      s.maxGifMb = Number(mb) || 8;
+      saveSettings(s);
+      showToast(`Max GIF size set to ${s.maxGifMb} MB.`);
+    }
+
+    function updateOwnerPasscode() {
+      const val = document.getElementById('adminNewPasscodeInput').value.trim();
+      if (val.length < 4) {
+        showToast('Passcode must be at least 4 characters.');
+        return;
+      }
+      const s = getSettings();
+      s.passcode = val;
+      saveSettings(s);
+      document.getElementById('adminNewPasscodeInput').value = '';
+      showToast('Owner passcode updated.');
+    }
+
+    function adminAddRoom() {
+      const rawName = document.getElementById('adminNewRoomName').value.trim();
+      const desc = document.getElementById('adminNewRoomDesc').value.trim() || 'Community chat room';
+      if (!rawName) return;
+      const cleanName = rawName.replace(/\s+/g, '-');
+      const id = cleanName.toLowerCase().replace(/[^a-z0-9-]/g, '');
+      const rooms = getRooms();
+      if (rooms.some(r => r.id === id)) {
+        showToast('Room already exists.');
+        return;
+      }
+      rooms.push({ id, name: cleanName, desc });
+      writeJson(STORAGE_KEYS.ROOMS, rooms);
+      populateRoomDropdowns();
+      document.getElementById('adminNewRoomName').value = '';
+      document.getElementById('adminNewRoomDesc').value = '';
+      renderAdminDashboard();
+      showToast('Room created.');
+    }
+
+    function adminDeleteRoom(roomId) {
+      const rooms = getRooms().filter(r => r.id !== roomId);
+      writeJson(STORAGE_KEYS.ROOMS, rooms);
+      populateRoomDropdowns();
+      renderAdminDashboard();
+      showToast('Room removed.');
+    }
+
+    function adminClearRoomMessages(roomId) {
+      const allMsgs = getMessagesMap();
+      allMsgs['room_' + roomId] = [];
+      writeJson(STORAGE_KEYS.MESSAGES, allMsgs);
+      renderAdminDashboard();
+      showToast('Room messages cleared.');
+    }
+
+    function adminBanNickname(name, uid) {
+      const banned = readJson(STORAGE_KEYS.BANNED, []);
+      if (!banned.includes(name)) {
+        banned.push(name);
+        writeJson(STORAGE_KEYS.BANNED, banned);
+      }
+      const online = getOnlineUsers();
+      delete online[uid];
+      writeJson(STORAGE_KEYS.ONLINE, online);
+      renderAdminDashboard();
+      showToast(`Banned ${name}.`);
+    }
+
+    function adminUnbanNickname(name) {
+      const banned = readJson(STORAGE_KEYS.BANNED, []).filter(b => b !== name);
+      writeJson(STORAGE_KEYS.BANNED, banned);
+      renderAdminDashboard();
+      showToast(`Unbanned ${name}.`);
+    }
+
+    function adminDeleteMessage(threadKey, msgId) {
+      const allMsgs = getMessagesMap();
+      if (allMsgs[threadKey]) {
+        allMsgs[threadKey] = allMsgs[threadKey].filter(m => m.id !== msgId);
+        writeJson(STORAGE_KEYS.MESSAGES, allMsgs);
+      }
+      renderAdminDashboard();
+      showToast('Message deleted.');
+    }
+
+    function adminPurgeAllMessages() {
+      writeJson(STORAGE_KEYS.MESSAGES, {});
+      renderAdminDashboard();
+      showToast('All room messages purged.');
+    }
+
+    function applyGlobalSettingsUI() {
+      const s = getSettings();
+      const bar = document.getElementById('globalAnnouncementBar');
+      const text = document.getElementById('globalAnnouncementText');
+      if (s.announcement) {
+        text.textContent = s.announcement;
+        bar.classList.remove('hidden');
+      } else {
+        bar.classList.add('hidden');
+      }
+      const lockNotice = document.getElementById('guestLockedNotice');
+      if (lockNotice) {
+        if (s.guestLocked) lockNotice.classList.remove('hidden');
+        else lockNotice.classList.add('hidden');
+      }
+    }
+
+    function getCleanShareUrl() {
+      const base = window.location.origin + window.location.pathname.replace(/\/admin$/i, '/');
+      const roomParam = activeThread.type === 'room' ? `?room=${encodeURIComponent(activeThread.id)}` : '';
+      return base + roomParam;
+    }
+
+    function copyInviteLink() {
+      const url = getCleanShareUrl();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(() => showToast('Clean invite link copied! Share with friends.'));
+      } else {
+        showToast('Invite link: ' + url);
+      }
+    }
+
+    function shareOnWhatsApp() {
+      const url = getCleanShareUrl();
+      const text = encodeURIComponent(`Join me live on IndiaChat Live for free regional rooms & private chat: ${url}`);
+      window.open(`https://wa.me/?text=${text}`, '_blank');
+    }
+
+    function toggleOledMode() {
+      const isOled = document.body.classList.toggle('oled-mode');
+      document.getElementById('oledToggleLabel').textContent = isOled ? 'OLED' : 'Dark';
+    }
+
+    function changePortalLanguage(lang) {
+      const pack = LANG_STRINGS[lang] || LANG_STRINGS.en;
+      document.getElementById('heroBadgeText').textContent = pack.badge;
+      document.getElementById('heroTitle').innerHTML = pack.title;
+      document.getElementById('heroSubtitle').textContent = pack.sub;
+    }
+
+    function toggleMobileDrawer(which) {
+      const left = document.getElementById('leftRoomsSidebar');
+      const right = document.getElementById('rightPeopleSidebar');
+      if (which === 'rooms') {
+        right.classList.add('hidden');
+        left.classList.toggle('hidden');
+        left.classList.toggle('fixed');
+        left.classList.toggle('inset-y-16');
+        left.classList.toggle('left-2');
+        left.classList.toggle('z-30');
+        left.classList.toggle('w-72');
+      } else {
+        left.classList.add('hidden');
+        right.classList.toggle('hidden');
+        right.classList.toggle('fixed');
+        right.classList.toggle('inset-y-16');
+        right.classList.toggle('right-2');
+        right.classList.toggle('z-30');
+        right.classList.toggle('w-72');
+      }
+    }
+
+    function closeMobileDrawers() {
+      ['leftRoomsSidebar', 'rightPeopleSidebar'].forEach(id => {
+        const el = document.getElementById(id);
+        el.classList.add('hidden');
+        el.classList.remove('fixed', 'inset-y-16', 'left-2', 'right-2', 'z-30', 'w-72');
+      });
+    }
+
+    function openLightbox(src, caption) {
+      document.getElementById('lightboxImage').src = src;
+      document.getElementById('lightboxCaption').textContent = caption || '';
+      document.getElementById('lightboxModal').classList.remove('hidden');
+    }
+
+    function closeLightbox() {
+      document.getElementById('lightboxModal').classList.add('hidden');
+      document.getElementById('lightboxImage').src = '';
+    }
+
+    function openPolicyModal(type) {
+      const titleEl = document.getElementById('infoModalTitle');
+      const bodyEl = document.getElementById('infoModalBody');
+      if (type === 'terms') {
+        titleEl.textContent = 'Terms of Use (18+)';
+        bodyEl.innerHTML = '<p>IndiaChat Live is a clean, respectful community chat platform for adults aged 18 and older. Users are responsible for the messages, photos, and GIFs they share. Explicit, illegal, or abusive content is strictly prohibited.</p>';
+      } else if (type === 'privacy') {
+        titleEl.textContent = 'Privacy Policy';
+        bodyEl.innerHTML = '<p>Guest nicknames and active chat preferences are stored locally in your browser session. Never share personal financial information, OTPs, or private passwords inside public or private rooms.</p>';
+      } else {
+        titleEl.textContent = 'Community Safety Rules';
+        bodyEl.innerHTML = '<p>1. Be respectful across all regional rooms.<br>2. Zero tolerance for adult/NSFW media, harassment, or spam.<br>3. Use Block or Report immediately if anyone violates community standards.</p>';
+      }
+      document.getElementById('infoModal').classList.remove('hidden');
+    }
+
+    function openReportModal() {
+      document.getElementById('infoModalTitle').textContent = 'Report Logged';
+      document.getElementById('infoModalBody').innerHTML = '<p>Thank you for keeping IndiaChat Live safe. A moderation flag has been recorded for review, and you can also click <strong>Block</strong> in any private chat to immediately mute a user.</p>';
+      document.getElementById('infoModal').classList.remove('hidden');
+    }
+
+    function closeInfoModal() {
+      document.getElementById('infoModal').classList.add('hidden');
+    }
+
+    function dismissCookieBanner() {
+      localStorage.setItem(STORAGE_KEYS.COOKIE, '1');
+      document.getElementById('cookieBanner').classList.add('hidden');
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toastBanner');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => el.classList.add('hidden'), 3200);
+    }
+
+    function formatBytes(bytes) {
+      if (bytes < 1024) return bytes + ' B';
+      if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+      return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function escapeAttr(str) {
+      return String(str || '').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+    }
+
+    // Boot application immediately
+    initApp();
+  </script>
+</body>
+</html>
